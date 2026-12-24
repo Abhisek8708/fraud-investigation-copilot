@@ -94,7 +94,7 @@ def render_investigation(packet_state: dict) -> None:
         ],
         columns=["Check", "Finding"],
     )
-    st.dataframe(facts, hide_index=True, use_container_width=True)
+    st.dataframe(facts, hide_index=True, width="stretch")
     colour = {"block_card": "red", "monitor": "orange", "close_genuine": "green"}[v["action"]]
     st.markdown(
         f"### :{colour}[{ACTION_LABEL[v['action']]}] · confidence {v['confidence']:.2f}"
@@ -120,7 +120,7 @@ if page == "Alert queue & investigation":
         st.dataframe(
             open_alerts,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             height=420,
             column_config={
                 "score": st.column_config.NumberColumn(format="%.4f"),
@@ -142,6 +142,9 @@ if page == "Alert queue & investigation":
                 "state": packet.state,
                 "pending": packet.pending,
             }
+            st.rerun()  # reload the queue so the alert shows as in_review
+        if flash := st.session_state.pop("flash", None):
+            getattr(st, flash[0])(flash[1])
         packet = st.session_state.get("packet")
         if packet and packet["state"]["alert_id"] == alert_id and packet["pending"]:
             render_investigation(packet["state"])
@@ -157,8 +160,9 @@ if page == "Alert queue & investigation":
                             packet["thread_id"], Decision(decision="approve", user=user, role=role, note=note), settings
                         )
                     )
-                    st.success(f"Case {out['case_id']} closed.")
+                    st.session_state["flash"] = ("success", f"Case {out['case_id']} closed.")
                     del st.session_state["packet"]
+                    st.rerun()
                 except PermissionError as exc:
                     st.error(str(exc))
             if c2.button("Reject"):
@@ -172,8 +176,12 @@ if page == "Alert queue & investigation":
                             settings,
                         )
                     )
-                    st.info(f"Recommendation rejected; alert sent to manual review ({out['case_id']}).")
+                    st.session_state["flash"] = (
+                        "info",
+                        f"Recommendation rejected; alert sent to manual review ({out['case_id']}).",
+                    )
                     del st.session_state["packet"]
+                    st.rerun()
         elif not run:
             st.caption("Pick an alert and press Investigate.")
 
@@ -186,12 +194,12 @@ elif page == "Case history":
     if cases.empty:
         st.info("No cases closed yet.")
     else:
-        st.dataframe(cases, hide_index=True, use_container_width=True)
+        st.dataframe(cases, hide_index=True, width="stretch")
         pick = st.selectbox("Audit trail for case", cases.case_id)
         thread = q("SELECT thread_id FROM cases WHERE case_id = :c", c=pick).thread_id[0]
         trail = q("SELECT ts, actor, event, detail FROM audit_log WHERE thread_id = :t ORDER BY id", t=thread)
         st.markdown("**Note:** " + q("SELECT note FROM cases WHERE case_id = :c", c=pick).note[0])
-        st.dataframe(trail, hide_index=True, use_container_width=True)
+        st.dataframe(trail, hide_index=True, width="stretch")
 
 else:
     st.subheader("Operations")
@@ -211,7 +219,7 @@ else:
         c2.markdown("**Approved vs rejected**")
         c2.bar_chart(cases.decision.value_counts())
         st.markdown("**Processing mode** (fallback = LLM error or budget cap, offline reasoner used)")
-        st.dataframe(cases["mode"].value_counts().rename("cases"), use_container_width=True)
+        st.dataframe(cases["mode"].value_counts().rename("cases"), width="stretch")
     report = Path(__file__).resolve().parents[1] / "reports" / "eval_report.json"
     if report.exists():
         st.markdown("**Latest golden-set evaluation**")
@@ -219,5 +227,5 @@ else:
         st.dataframe(
             pd.DataFrame(summ.items(), columns=["metric", "value"]).astype(str),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
