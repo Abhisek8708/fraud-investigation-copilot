@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 import shutil
 import tempfile
 import time
@@ -28,7 +30,11 @@ async def run_eval(settings: Settings, golden_path: Path = GOLDEN, write_reports
         shutil.copy(settings.db_path, tmp_db)
         s = replace(settings, db_path=tmp_db, checkpoint_path=Path(tmp) / "ckpt.db")
         rows = []
-        for case in gold:
+        # Pace LLM runs to stay inside free-tier rate limits (tokens per minute).
+        delay = float(os.getenv("EVAL_CASE_DELAY_S", "0")) if settings.llm_provider != "offline" else 0.0
+        for i, case in enumerate(gold):
+            if delay and i:
+                await asyncio.sleep(delay)
             t0 = time.perf_counter()
             packet = await investigate(case["alert_id"], s)
             st = packet.state
@@ -71,8 +77,11 @@ async def run_eval(settings: Settings, golden_path: Path = GOLDEN, write_reports
     report = {"summary": summary, "cases": rows}
     if write_reports:
         REPORTS.mkdir(exist_ok=True)
-        (REPORTS / "eval_report.json").write_text(json.dumps(report, indent=2))
-        lines = ["# Evaluation report", "", "| Metric | Value |", "| --- | --- |"]
+        # Offline baseline and LLM runs keep separate reports so one never overwrites the other.
+        stem = "eval_report" if settings.llm_provider == "offline" else "eval_report_llm"
+        (REPORTS / f"{stem}.json").write_text(json.dumps(report, indent=2))
+        title = "Evaluation report" if stem == "eval_report" else f"LLM evaluation report ({settings.llm_model})"
+        lines = [f"# {title}", "", "| Metric | Value |", "| --- | --- |"]
         lines += [f"| {k} | {v} |" for k, v in summary.items()]
         lines += [
             "",
@@ -86,5 +95,5 @@ async def run_eval(settings: Settings, golden_path: Path = GOLDEN, write_reports
             for r in rows
             if not r["correct"]
         ] or ["| none | | | |"]
-        (REPORTS / "eval_report.md").write_text("\n".join(lines) + "\n")
+        (REPORTS / f"{stem}.md").write_text("\n".join(lines) + "\n")
     return report
