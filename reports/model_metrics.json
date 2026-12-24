@@ -1,0 +1,11 @@
+{
+  "train_rows": 2974,
+  "test_rows": 1494,
+  "test_fraud_rate": 0.0395,
+  "pr_auc": 0.9457,
+  "roc_auc": 0.9976,
+  "threshold": 0.7,
+  "precision_at_threshold": 0.716,
+  "recall_at_threshold": 0.9831,
+  "alert_rate": 0.0542
+}

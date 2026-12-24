@@ -1,0 +1,194 @@
+[
+  {
+    "alert_id": "A-0014",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0016",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0020",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0028",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0060",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0087",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0091",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0094",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0096",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0099",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0100",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0109",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0112",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0114",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0119",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0121",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0122",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0127",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0136",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0139",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0149",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0151",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0154",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0157",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0171",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0176",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0177",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0181",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0192",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0200",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0205",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0207",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  }
+]

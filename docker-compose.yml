@@ -1,0 +1,17 @@
+services:
+  copilot:
+    build: .
+    image: fraud-investigation-copilot:latest
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TOOL_TRANSPORT: mcp
+    volumes:
+      - copilot-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  copilot-data:
