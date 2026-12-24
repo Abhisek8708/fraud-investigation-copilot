@@ -40,6 +40,8 @@ class Settings:
 
     # Tool transport: mcp (stdio MCP server) | direct (in-process, same functions)
     tool_transport: str = os.getenv("TOOL_TRANSPORT", "mcp")
+    # If the MCP server cannot start, use direct tool calls instead of failing (set 0 to fail fast).
+    mcp_fallback_direct: bool = os.getenv("MCP_FALLBACK_DIRECT", "1") == "1"
 
     # Policy
     alert_threshold: float = _f("ALERT_THRESHOLD", 0.7)

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
+import logging
 import os
 import sys
 import time
@@ -16,6 +19,9 @@ from mcp.client.stdio import stdio_client
 from copilot import tools
 from copilot.config import Settings
 from copilot.db import read_engine
+
+logger = logging.getLogger(__name__)
+MCP_START_TIMEOUT_S = 20
 
 
 class Toolbox(Protocol):
@@ -68,8 +74,25 @@ async def open_toolbox(settings: Settings):
     pythonpath = os.pathsep.join(p for p in (src_dir, os.environ.get("PYTHONPATH", "")) if p)
     env = {**os.environ, "COPILOT_DB": str(settings.db_path), "PYTHONPATH": pythonpath}
     params = StdioServerParameters(command=sys.executable, args=["-m", "copilot.mcp_server"], env=env)
-    async with AsyncExitStack() as stack:
+    stack = AsyncExitStack()
+    try:
         read, write = await stack.enter_async_context(stdio_client(params))
         session = await stack.enter_async_context(ClientSession(read, write))
-        await session.initialize()
+        await asyncio.wait_for(session.initialize(), timeout=MCP_START_TIMEOUT_S)
+    except Exception as exc:  # noqa: BLE001 - any start-up failure falls back to direct calls
+        await _close_quietly(stack)
+        if not settings.mcp_fallback_direct:
+            raise
+        logger.warning("MCP server failed to start (%s); falling back to direct tool calls", exc)
+        yield DirectToolbox(settings)
+        return
+    try:
         yield MCPToolbox(session)
+    finally:
+        await stack.aclose()
+
+
+async def _close_quietly(stack: AsyncExitStack) -> None:
+    # Cleanup after a failed start must not mask the fallback.
+    with contextlib.suppress(Exception):
+        await stack.aclose()
