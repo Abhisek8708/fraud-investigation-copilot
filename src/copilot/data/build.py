@@ -16,13 +16,17 @@ from copilot.model.train import build_alerts, save, train
 log = logging.getLogger(__name__)
 
 GOLDEN_PATH = ROOT / "eval" / "golden_set.json"
+HOLDOUT_PATH = ROOT / "eval" / "holdout_set.json"
+QUOTAS = (("ring", 9), ("ato", 7), ("genuine_high_value", 5), ("genuine_travel", 5), ("genuine", 6))
 EXPECTED_ACTION = {"ring": "block_card", "ato": "block_card"}
 
 
-def golden_set(alerts: pd.DataFrame, labels: pd.DataFrame, seed: int) -> list[dict]:
+def golden_set(alerts: pd.DataFrame, labels: pd.DataFrame, seed: int, exclude: set[str] = frozenset()) -> list[dict]:
+    """Stratified sample of labelled alerts. `exclude` keeps a holdout set disjoint from the golden set."""
     df = alerts.merge(labels, on="txn_id")
+    df = df[~df.alert_id.isin(exclude)]
     picks = []
-    for pattern, n in (("ring", 9), ("ato", 7), ("genuine_high_value", 5), ("genuine_travel", 5), ("genuine", 6)):
+    for pattern, n in QUOTAS:
         sub = df[df.pattern == pattern]
         picks.append(sub.sample(min(n, len(sub)), random_state=seed))
     gold = pd.concat(picks).sort_values("alert_id")
@@ -54,15 +58,20 @@ def build(settings: Settings | None = None, write_golden: bool = True) -> dict:
     save(result.model, result.metrics, s.artifacts_dir)
 
     gold = golden_set(alerts, tables["ground_truth"], s.seed)
+    # Holdout: same mix, disjoint cases. Used to check that prompt or rule changes tuned on the golden set
+    # generalise instead of fitting those 32 cases.
+    holdout = golden_set(alerts, tables["ground_truth"], s.seed + 1, exclude={g["alert_id"] for g in gold})
     if write_golden:
         GOLDEN_PATH.parent.mkdir(exist_ok=True)
         GOLDEN_PATH.write_text(json.dumps(gold, indent=2) + "\n")
+        HOLDOUT_PATH.write_text(json.dumps(holdout, indent=2) + "\n")
 
     summary = {
         "transactions": len(tables["transactions"]),
         "fraud_transactions": int(tables["ground_truth"].is_fraud.sum()),
         "alerts": len(alerts),
         "golden_cases": len(gold),
+        "holdout_cases": len(holdout),
         "model": result.metrics,
     }
     log.info("built %s", summary)

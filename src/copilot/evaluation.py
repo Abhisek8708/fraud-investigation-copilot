@@ -23,7 +23,9 @@ def _rate(num: int, den: int) -> float:
     return round(num / den, 3) if den else 0.0
 
 
-async def run_eval(settings: Settings, golden_path: Path = GOLDEN, write_reports: bool = True) -> dict:
+async def run_eval(
+    settings: Settings, golden_path: Path = GOLDEN, write_reports: bool = True, set_name: str = "golden"
+) -> dict:
     gold = json.loads(golden_path.read_text())
     with tempfile.TemporaryDirectory() as tmp:
         tmp_db = Path(tmp) / "eval.db"
@@ -79,8 +81,11 @@ async def run_eval(settings: Settings, golden_path: Path = GOLDEN, write_reports
         REPORTS.mkdir(exist_ok=True)
         # Offline baseline and LLM runs keep separate reports so one never overwrites the other.
         stem = "eval_report" if settings.llm_provider == "offline" else "eval_report_llm"
+        if set_name != "golden":
+            stem += f"_{set_name}"
         (REPORTS / f"{stem}.json").write_text(json.dumps(report, indent=2))
-        title = "Evaluation report" if stem == "eval_report" else f"LLM evaluation report ({settings.llm_model})"
+        who = "offline rules" if settings.llm_provider == "offline" else settings.llm_model
+        title = f"Evaluation report: {who}, {set_name} set ({len(rows)} cases)"
         lines = [f"# {title}", "", "| Metric | Value |", "| --- | --- |"]
         lines += [f"| {k} | {v} |" for k, v in summary.items()]
         lines += [

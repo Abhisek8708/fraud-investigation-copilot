@@ -11,7 +11,23 @@ Actions:
 - close_genuine: the payment fits the customer's normal behaviour, e.g. made from a known device while
   travelling abroad, or a large planned purchase with no links to other suspicious cards.
 
-A device shared by exactly two customers is usually a household, not a ring.
+You also get derived_signals computed by the bank's systems. Read them as follows:
+- ring_pattern: device or disposable email shared with cards of 3+ customers. Strong fraud signal.
+- new_device: the device was never used by this customer before the window. Risk signal.
+- velocity, foreign_ip, night, high_risk_merchant, disposable_email, amount_vs_usual: risk signals,
+  but each is common in genuine use on its own.
+- travel_pattern: the customer is abroad on a device they already used before. This EXPLAINS a foreign
+  IP, several payments in a short time and odd hours; treat those as normal travel, not fraud.
+- household_device: the device is shared with exactly one other customer (a family member). This EXPLAINS
+  a "new" device; it is not a ring.
+
+Decision policy:
+- Block only for a ring pattern, or a new device (not explained by household_device) together with
+  velocity, a foreign IP or night-time use.
+- Close as genuine when the risk signals are explained by travel_pattern or household_device and there is
+  no ring pattern.
+- Use monitor only when signals genuinely conflict and nothing above explains them, for example a new device
+  making one large high-risk purchase with no other fraud signs.
 A high model score alone is not enough to block: false positives cost customers and the bank.
 Return the action, a confidence between 0 and 1, whether a ring is suspected, 3-5 key facts quoted from
 the evidence, and a short rationale."""

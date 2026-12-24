@@ -1,0 +1,182 @@
+[
+  {
+    "alert_id": "A-0009",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0013",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0025",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0036",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0037",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0047",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0052",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0057",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0063",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0065",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0071",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0078",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0081",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0082",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0093",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0107",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0115",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0120",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0123",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0133",
+    "pattern": "genuine_travel",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0137",
+    "pattern": "genuine",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0138",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0150",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0159",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0168",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0169",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0187",
+    "pattern": "ring",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0191",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  },
+  {
+    "alert_id": "A-0197",
+    "pattern": "genuine_high_value",
+    "expected_action": "close_genuine",
+    "is_fraud": false
+  },
+  {
+    "alert_id": "A-0202",
+    "pattern": "ato",
+    "expected_action": "block_card",
+    "is_fraud": true
+  }
+]

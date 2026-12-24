@@ -75,22 +75,33 @@ The alerting model is a logistic regression on point-in-time features, so every 
 
 ## Evaluation
 
-32 golden alerts (9 ring, 7 account takeover, 16 genuine) with known outcomes ([eval/golden_set.json](eval/golden_set.json)). CI fails if decision accuracy drops below 85%.
+Two labelled sets with known outcomes, same mix of patterns, no overlap:
 
-Latest offline run (rule-based reasoner, tools over MCP), [reports/eval_report.md](reports/eval_report.md):
+- **Golden set**, 32 alerts ([eval/golden_set.json](eval/golden_set.json)): used while developing rules and prompts.
+- **Holdout set**, 30 alerts ([eval/holdout_set.json](eval/holdout_set.json)): never used for tuning; checks that changes generalise.
 
-| Metric | Result | Target |
-| --- | --- | --- |
-| Decision accuracy | 90.6% | ≥ 85% |
-| Fraud recall (fraud sent to block) | 100% | ≥ 90% |
-| False escalation (genuine blocked) | 0% | ≤ 15% |
-| Ring detection | 100% | ≥ 90% |
-| Evidence completeness | 100% | 100% |
-| Groundedness of case notes | 100% | 100% |
+CI evaluates the offline path on both on every push and fails below 85% (golden) or 80% (holdout) decision accuracy. The LLM path is evaluated by the manual `llm-eval` workflow (Actions → llm-eval → Run workflow), which reads the Groq key from a repository secret.
 
-The three misses are genuine high-value purchases from a new phone that the copilot sends to `monitor` rather than closing: a cautious call an analyst would review. Across all 210 alerts the offline reasoner agrees with the ground truth on 88% (185/210); its main weakness is travellers paying from a device not used in the previous 72 hours.
+| Metric | Rules, golden | Rules, holdout | LLM v1 prompt, golden |
+| --- | --- | --- | --- |
+| Decision accuracy | 90.6% | 86.7% | 53.1% |
+| Fraud recall (fraud sent to block) | 100% | 100% | 100% |
+| False escalation (genuine blocked) | 0% | 14.3% | 25.0% |
+| Genuine sent to monitor | 18.8% | 14.3% | 68.8% |
+| Ring detection | 100% | 100% | 100% |
+| Groundedness of case notes | 100% | 100% | 53.1%* |
+| Cost for the whole set | 0 | 0 | US$0.023 |
 
-Why not RAGAS: RAGAS scores retrieval over documents. These agents retrieve database records through tools, so the metrics above test the decision, the evidence and the grounding instead. Run `make eval` with `LLM_PROVIDER=groq` to score the LLM path; the report adds tokens and cost per case.
+Reports: [rules golden](reports/eval_report.md), [rules holdout](reports/eval_report_holdout.md), [LLM run 1](reports/eval_report_llm_run1_prompt_v1.md). LLM: `openai/gpt-oss-120b` on Groq, 0 fallbacks.
+
+What the first LLM run showed, and what changed:
+
+1. **The LLM caught every fraud case but was far too cautious with genuine customers.** It treated a foreign IP and several quick payments as risk even when `travel_pattern` showed a traveller on a known device, and treated a family's shared phone (`household_device`) as suspicious. The v2 prompt explains each derived signal and states the bank's decision policy (block / close / monitor).
+2. **\*Most groundedness failures were a checker bug, not invented facts.** The model wrote "confidence 96%" where the evidence held 0.96. The check now accepts a known fraction written as a percentage; a test covers it. Notes that failed were replaced by the template note, so no unverified number reached the audit file.
+
+Because the v2 prompt was written after seeing golden-set errors, its result must be confirmed on the holdout set before it is trusted.
+
+Why not RAGAS: RAGAS scores retrieval over documents. These agents retrieve database records through tools, so the metrics above test the decision, the evidence and the grounding instead.
 
 ## Token economics and FinOps
 

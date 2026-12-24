@@ -41,7 +41,10 @@ def ungrounded_numbers(note: str, evidence: dict) -> list[str]:
             continue
         if v <= 12 or 1900 <= v <= 2100:  # counts, months, hours, years
             continue
-        if any(abs(v - float(k)) < 0.01 * max(1.0, v) for k in known if k.replace(".", "", 1).isdigit()):
+        numeric = [float(k) for k in known if k.replace(".", "", 1).isdigit()]
+        if any(abs(v - k) < 0.01 * max(1.0, v) for k in numeric):
             continue  # rounding of a known value
+        if any(0 < k <= 1 and abs(v - k * 100) < 0.5 for k in numeric):
+            continue  # a known fraction written as a percentage (0.96 -> 96%)
         bad.append(n)
     return sorted(bad)

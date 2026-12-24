@@ -9,6 +9,11 @@ on:
         description: Groq model ID
         default: openai/gpt-oss-120b
         required: true
+      eval_set:
+        description: Labelled set (golden = tuning set, holdout = unseen cases)
+        type: choice
+        options: [golden, holdout]
+        default: golden
       case_delay_s:
         description: Seconds between cases (keeps free-tier token limits)
         default: "30"
@@ -41,12 +46,13 @@ jobs:
       - name: Build data (seeded)
         run: python -m copilot.cli data
       - name: Evaluate LLM path
-        run: python -m copilot.cli eval
+        run: python -m copilot.cli eval --set ${{ inputs.eval_set }}
       - name: Publish summary
         if: always()
         run: |
-          if [ -f reports/eval_report_llm.md ]; then
-            cat reports/eval_report_llm.md >> "$GITHUB_STEP_SUMMARY"
+          f=reports/eval_report_llm.md; [ "${{ inputs.eval_set }}" = holdout ] && f=reports/eval_report_llm_holdout.md
+          if [ -f "$f" ]; then
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Offline rules baseline for comparison:" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -57,5 +63,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: llm-eval-report
-          path: reports/eval_report_llm.*
+          path: reports/eval_report_llm*
           if-no-files-found: warn

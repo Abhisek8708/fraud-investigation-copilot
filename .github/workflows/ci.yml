@@ -29,11 +29,13 @@ jobs:
       - name: Build data (seeded)
         run: python -m copilot.cli data
       - name: Golden set unchanged
-        run: git diff --exit-code eval/golden_set.json
+        run: git diff --exit-code eval/golden_set.json eval/holdout_set.json
       - name: Tests
         run: pytest -q
       - name: Evaluation gate (offline, via MCP)
-        run: python -m copilot.cli eval --min-accuracy 0.85
+        run: |
+          python -m copilot.cli eval --min-accuracy 0.85
+          python -m copilot.cli eval --set holdout --min-accuracy 0.80
 
   docker:
     runs-on: ubuntu-latest

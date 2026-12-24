@@ -35,3 +35,9 @@ def test_groundedness_flags_invented_numbers():
     ev = {"amount_inr": 25811.66, "payments": 3}
     assert ungrounded_numbers("INR 25,811.66 across 3 payments", ev) == []
     assert ungrounded_numbers("INR 99,000 lost", ev) == ["99000"]
+
+
+def test_groundedness_accepts_known_fraction_as_percentage():
+    ev = {"verdict": {"confidence": 0.96}}
+    assert ungrounded_numbers("Block the card (confidence 96%).", ev) == []
+    assert ungrounded_numbers("Block the card (confidence 87%).", ev) == ["87"]

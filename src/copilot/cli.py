@@ -22,6 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     inv.add_argument("--role", default="supervisor", choices=["analyst", "supervisor"])
     ev = sub.add_parser("eval", help="score the copilot on the golden set")
     ev.add_argument("--min-accuracy", type=float, default=None)
+    ev.add_argument("--set", choices=["golden", "holdout"], default="golden", help="which labelled set to use")
     sub.add_parser("mcp", help="run the MCP tool server on stdio")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -50,9 +51,11 @@ def main(argv: list[str] | None = None) -> int:
             out = asyncio.run(decide(packet.thread_id, Decision(decision="approve", user=args.user, role=args.role)))
             print("closed", out["case_id"])
     elif args.cmd == "eval":
+        from copilot.config import ROOT
         from copilot.evaluation import run_eval
 
-        report = asyncio.run(run_eval(get_settings()))
+        path = ROOT / "eval" / f"{args.set}_set.json"
+        report = asyncio.run(run_eval(get_settings(), path, set_name=args.set))
         print(json.dumps(report["summary"], indent=2))
         if args.min_accuracy is not None and report["summary"]["decision_accuracy"] < args.min_accuracy:
             print(f"decision accuracy below {args.min_accuracy}", file=sys.stderr)
