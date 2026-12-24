@@ -1,5 +1,9 @@
 # Fraud Investigation Copilot
 
+[![CI](https://github.com/Abhisek8708/fraud-investigation-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhisek8708/fraud-investigation-copilot/actions/workflows/ci.yml)
+
+**[Live demo](https://fraud-investigation-copilot-j873cqiri2mnidbyg4e3mv.streamlit.app/)** (offline mode on synthetic data; the free host sleeps when idle, so the first load can take a minute)
+
 An agentic AI copilot that investigates card-fraud alerts. Four LangGraph agents gather evidence through an **MCP tool server**, assess the risk, draft an auditable case note and then **stop for a human decision**. Every tool call, verdict, token and rupee of LLM spend is logged.
 
 Runs fully offline (rule-based reasoner, no API key) or with an LLM (Groq Llama 3.3 by default; OpenAI or Gemini by config).
