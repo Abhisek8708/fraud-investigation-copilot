@@ -15,8 +15,8 @@ jobs:
       LLM_PROVIDER: offline
       MCP_FALLBACK_DIRECT: "0"  # CI must exercise the real MCP path
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -39,6 +39,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build image
         run: docker build -t fraud-investigation-copilot:ci .
