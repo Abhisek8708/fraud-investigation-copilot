@@ -57,6 +57,11 @@ def main(argv: list[str] | None = None) -> int:
         path = ROOT / "eval" / f"{args.set}_set.json"
         report = asyncio.run(run_eval(get_settings(), path, set_name=args.set))
         print(json.dumps(report["summary"], indent=2))
+        if not report["summary"]["valid_llm_run"]:
+            print(
+                f"{report['summary']['fallback_cases']} cases fell back to rules: not a valid LLM run", file=sys.stderr
+            )
+            return 2
         if args.min_accuracy is not None and report["summary"]["decision_accuracy"] < args.min_accuracy:
             print(f"decision accuracy below {args.min_accuracy}", file=sys.stderr)
             return 1

@@ -2,6 +2,9 @@ name: llm-eval
 
 # Manual run: evaluates the LLM path on the 32-case golden set.
 # Needs the repository secret GROQ_API_KEY (Settings > Secrets and variables > Actions).
+# Groq's free tier allows about 100 requests a day for gpt-oss-120b and each case uses 2, so run ONE set
+# per day, and expect live-demo traffic to use part of the same quota. The run fails if any case falls
+# back to the rules, because then it does not measure the LLM.
 on:
   workflow_dispatch:
     inputs:

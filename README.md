@@ -99,7 +99,7 @@ What the first LLM run showed, and what changed:
 1. **The LLM caught every fraud case but was far too cautious with genuine customers.** It treated a foreign IP and several quick payments as risk even when `travel_pattern` showed a traveller on a known device, and treated a family's shared phone (`household_device`) as suspicious. The v2 prompt explains each derived signal and states the bank's decision policy (block / close / monitor).
 2. **\*Most groundedness failures were a checker bug, not invented facts.** The model wrote "confidence 96%" where the evidence held 0.96. The check now accepts a known fraction written as a percentage; a test covers it. Notes that failed were replaced by the template note, so no unverified number reached the audit file.
 
-Because the v2 prompt was written after seeing golden-set errors, its result must be confirmed on the holdout set before it is trusted.
+Because the v2 prompt was written after seeing golden-set errors, its result must be confirmed on the holdout set before it is trusted. The first holdout run with v2 was not valid: Groq's free tier allows about 100 requests a day for this model, and 21 of 30 cases hit that limit and fell back to the rules. The evaluator now marks such runs invalid and the workflow fails on them; a clean holdout run is pending.
 
 Why not RAGAS: RAGAS scores retrieval over documents. These agents retrieve database records through tools, so the metrics above test the decision, the evidence and the grounding instead.
 

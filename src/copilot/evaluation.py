@@ -72,6 +72,8 @@ async def run_eval(
         "evidence_completeness": _rate(sum(r["evidence_complete"] for r in rows), len(rows)),
         "groundedness": _rate(sum(r["grounded"] for r in rows), len(rows)),
         "fallback_cases": sum(r["mode"] == "fallback" for r in rows),
+        # An LLM run where cases fell back to the rules does not measure the LLM.
+        "valid_llm_run": settings.llm_provider == "offline" or not any(r["mode"] == "fallback" for r in rows),
         "avg_latency_s": round(sum(r["latency_s"] for r in rows) / len(rows), 2),
         "avg_tokens_per_case": round(sum(r["tokens_in"] + r["tokens_out"] for r in rows) / len(rows)),
         "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 4),
@@ -86,7 +88,14 @@ async def run_eval(
         (REPORTS / f"{stem}.json").write_text(json.dumps(report, indent=2))
         who = "offline rules" if settings.llm_provider == "offline" else settings.llm_model
         title = f"Evaluation report: {who}, {set_name} set ({len(rows)} cases)"
-        lines = [f"# {title}", "", "| Metric | Value |", "| --- | --- |"]
+        lines = [f"# {title}", ""]
+        if not summary["valid_llm_run"]:
+            lines += [
+                f"> **Not a valid LLM result:** {summary['fallback_cases']} of {len(rows)} cases fell back to the "
+                "rules (usually the provider's daily request limit). Rerun when the limit resets.",
+                "",
+            ]
+        lines += ["| Metric | Value |", "| --- | --- |"]
         lines += [f"| {k} | {v} |" for k, v in summary.items()]
         lines += [
             "",
