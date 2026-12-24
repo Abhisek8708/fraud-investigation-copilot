@@ -28,14 +28,15 @@ class Settings:
 
     # LLM
     llm_provider: str = os.getenv("LLM_PROVIDER", "offline")  # offline | groq | openai | gemini
-    llm_model: str = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    llm_model: str = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
     llm_temperature: float = _f("LLM_TEMPERATURE", 0.0)
     llm_timeout_s: float = _f("LLM_TIMEOUT_S", 30)
-    max_output_tokens: int = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", 600))
+    max_output_tokens: int = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", 1500))  # includes reasoning tokens
+    reasoning_effort: str = os.getenv("LLM_REASONING_EFFORT", "low")  # gpt-oss models: low | medium | high
 
     # FinOps (USD per million tokens) and guard rails
-    price_in_per_m: float = _f("PRICE_INPUT_PER_M", 0.59)
-    price_out_per_m: float = _f("PRICE_OUTPUT_PER_M", 0.79)
+    price_in_per_m: float = _f("PRICE_INPUT_PER_M", 0.15)
+    price_out_per_m: float = _f("PRICE_OUTPUT_PER_M", 0.60)
     daily_budget_usd: float = _f("DAILY_BUDGET_USD", 1.0)
 
     # Tool transport: mcp (stdio MCP server) | direct (in-process, same functions)

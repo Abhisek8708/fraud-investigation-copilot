@@ -41,7 +41,11 @@ def chat_model(settings: Settings):
     if settings.llm_provider == "groq":
         from langchain_groq import ChatGroq
 
-        return ChatGroq(model=settings.llm_model, **common)
+        extra = {}
+        if settings.llm_model.startswith("openai/gpt-oss"):
+            # Reasoning models spend output tokens on thinking; keep it short and hide it from the answer.
+            extra = {"reasoning_effort": settings.reasoning_effort, "reasoning_format": "hidden"}
+        return ChatGroq(model=settings.llm_model, **common, **extra)
     if settings.llm_provider == "openai":
         from langchain_openai import ChatOpenAI
 

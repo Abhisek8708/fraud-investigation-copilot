@@ -6,7 +6,7 @@
 
 An agentic AI copilot that investigates card-fraud alerts. Four LangGraph agents gather evidence through an **MCP tool server**, assess the risk, draft an auditable case note and then **stop for a human decision**. Every tool call, verdict, token and rupee of LLM spend is logged.
 
-Runs fully offline (rule-based reasoner, no API key) or with an LLM (Groq Llama 3.3 by default; OpenAI or Gemini by config).
+Runs fully offline (rule-based reasoner, no API key) or with an LLM (Groq GPT-OSS 120B, an open-weight model, by default; any Groq model, OpenAI or Gemini by config).
 
 ![Investigation view](docs/images/investigation.png)
 
@@ -98,7 +98,7 @@ Why not RAGAS: RAGAS scores retrieval over documents. These agents retrieve data
 | --- | --- |
 | LLM calls | 2 (assess, write); triage and evidence are plain code |
 | Tokens | about 4,000 in and 700 out |
-| Cost | about US$0.003 at roughly US$0.59 / 0.79 per million tokens (set your provider's real prices in `.env`) |
+| Cost | about US$0.001 at roughly US$0.15 / 0.60 per million tokens (set your provider's real prices in `.env`) |
 
 Controls: per-call output cap (`LLM_MAX_OUTPUT_TOKENS`), daily budget (`DAILY_BUDGET_USD`) that switches cases to the offline reasoner, tokens and cost stored per case and shown on the Metrics page.
 
