@@ -7,6 +7,7 @@ import os
 import sys
 import time
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 from typing import Protocol
 
 from mcp import ClientSession, StdioServerParameters
@@ -61,7 +62,11 @@ async def open_toolbox(settings: Settings):
     if settings.tool_transport == "direct":
         yield DirectToolbox(settings)
         return
-    env = {**os.environ, "COPILOT_DB": str(settings.db_path)}
+    # Make the package importable in the server process even when it is not pip-installed
+    # (for example on Streamlit Community Cloud, which only installs requirements.txt).
+    src_dir = str(Path(__file__).resolve().parents[1])
+    pythonpath = os.pathsep.join(p for p in (src_dir, os.environ.get("PYTHONPATH", "")) if p)
+    env = {**os.environ, "COPILOT_DB": str(settings.db_path), "PYTHONPATH": pythonpath}
     params = StdioServerParameters(command=sys.executable, args=["-m", "copilot.mcp_server"], env=env)
     async with AsyncExitStack() as stack:
         read, write = await stack.enter_async_context(stdio_client(params))
